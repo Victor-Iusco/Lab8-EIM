@@ -24,7 +24,7 @@ class CalculatorWebServiceAsyncTask(resultTextView: TextView) {
         val operation = params[2]
         val method = params[3]?.toInt() ?: 0
 
-        // TODO exercise 4
+        // TODO exercise 2
         // signal missing values through error messages
 
         // create an instance of a okhttp object

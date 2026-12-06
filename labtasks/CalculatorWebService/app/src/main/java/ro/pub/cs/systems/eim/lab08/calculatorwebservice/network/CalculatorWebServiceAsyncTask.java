@@ -35,7 +35,7 @@ public class CalculatorWebServiceAsyncTask {
         String operation = params[2];
         int method = Integer.parseInt(params[3]);
 
-        // TODO exercise 4
+        // TODO exercise 2
         // signal missing values through error messages
 
         // create an instance of a okhttp object
