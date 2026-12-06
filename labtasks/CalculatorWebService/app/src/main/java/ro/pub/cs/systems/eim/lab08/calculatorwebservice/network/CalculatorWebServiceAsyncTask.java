@@ -38,19 +38,19 @@ public class CalculatorWebServiceAsyncTask {
         // TODO exercise 2
         // signal missing values through error messages
 
-        // create an instance of a okhttp object
+        // create an OkHttpClient instance
 
-        // get method used for sending request from methodsSpinner
+        // get method used for sending request from methodSpinner
 
         // 1. GET
-        // a) build the URL into a Get object (append the operators / operations to the Internet address)
-        // b) create an instance of a HttpUrl.Builder object
-        // c) execute the request, thus generating the result
+        // a) build the URL using HttpUrl.Builder (append operation and operators)
+        // b) create a Request object using Request.Builder
+        // c) execute the request and obtain the Response
 
         // 2. POST
-        // a) build the URL into a PostBody object
-        // b) create an instance of a RequestBuilder object
-        // c) execute the request, thus generating the result
+        // a) build the request body using FormBody.Builder
+        // b) create a POST Request object using Request.Builder
+        // c) execute the request and obtain the Response
 
         return null;
     }

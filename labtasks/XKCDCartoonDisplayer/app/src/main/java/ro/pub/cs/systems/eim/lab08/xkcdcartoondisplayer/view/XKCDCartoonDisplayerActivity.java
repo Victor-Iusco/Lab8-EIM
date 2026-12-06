@@ -1,6 +1,6 @@
 package ro.pub.cs.systems.eim.lab08.xkcdcartoondisplayer.view;
 
-import androidx.appcompat.app.AppCompatActivity; // Corrected import
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.ImageView;

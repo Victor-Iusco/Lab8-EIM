@@ -36,7 +36,7 @@ class CalculatorWebServiceActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
-        // Enable edge-to-edge display for API 36
+        // Enable edge-to-edge display
         WindowCompat.setDecorFitsSystemWindows(window, false)
         
         setContentView(R.layout.activity_calculator_web_service)
