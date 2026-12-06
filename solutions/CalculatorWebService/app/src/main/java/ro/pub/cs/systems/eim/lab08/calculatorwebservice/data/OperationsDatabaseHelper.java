@@ -52,7 +52,7 @@ public class OperationsDatabaseHelper extends SQLiteOpenHelper {
     public List<OperationRecord> getAllOperations() {
         List<OperationRecord> operations = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
-        Cursor cursor = db.query(
+        try (Cursor cursor = db.query(
                 Constants.TABLE_NAME,
                 null,
                 null,
@@ -60,16 +60,14 @@ public class OperationsDatabaseHelper extends SQLiteOpenHelper {
                 null,
                 null,
                 Constants.COLUMN_TIMESTAMP + " DESC"
-        );
-
-        if (cursor != null) {
-            int idIndex = cursor.getColumnIndex(Constants.COLUMN_ID);
-            int operator1Index = cursor.getColumnIndex(Constants.COLUMN_OPERATOR1);
-            int operator2Index = cursor.getColumnIndex(Constants.COLUMN_OPERATOR2);
-            int operationIndex = cursor.getColumnIndex(Constants.COLUMN_OPERATION);
-            int methodIndex = cursor.getColumnIndex(Constants.COLUMN_METHOD);
-            int resultIndex = cursor.getColumnIndex(Constants.COLUMN_RESULT);
-            int timestampIndex = cursor.getColumnIndex(Constants.COLUMN_TIMESTAMP);
+        )) {
+            int idIndex = cursor.getColumnIndexOrThrow(Constants.COLUMN_ID);
+            int operator1Index = cursor.getColumnIndexOrThrow(Constants.COLUMN_OPERATOR1);
+            int operator2Index = cursor.getColumnIndexOrThrow(Constants.COLUMN_OPERATOR2);
+            int operationIndex = cursor.getColumnIndexOrThrow(Constants.COLUMN_OPERATION);
+            int methodIndex = cursor.getColumnIndexOrThrow(Constants.COLUMN_METHOD);
+            int resultIndex = cursor.getColumnIndexOrThrow(Constants.COLUMN_RESULT);
+            int timestampIndex = cursor.getColumnIndexOrThrow(Constants.COLUMN_TIMESTAMP);
 
             while (cursor.moveToNext()) {
                 operations.add(new OperationRecord(
@@ -82,9 +80,7 @@ public class OperationsDatabaseHelper extends SQLiteOpenHelper {
                         cursor.getLong(timestampIndex)
                 ));
             }
-            cursor.close();
         }
         return operations;
     }
 }
-

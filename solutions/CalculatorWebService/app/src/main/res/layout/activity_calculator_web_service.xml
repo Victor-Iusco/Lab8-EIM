@@ -44,6 +44,7 @@
             android:layout_height="wrap_content"
             android:inputType="numberDecimal|numberSigned"
             android:hint="@string/operator2"
+            android:importantForAutofill="no"
             android:layout_row="1"
             android:layout_column="1" />
 

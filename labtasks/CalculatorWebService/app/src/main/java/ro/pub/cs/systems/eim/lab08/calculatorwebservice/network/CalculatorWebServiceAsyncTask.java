@@ -1,18 +1,34 @@
 package ro.pub.cs.systems.eim.lab08.calculatorwebservice.network;
 
-import android.os.AsyncTask;
-import android.util.Log;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.TextView;
 
-public class CalculatorWebServiceAsyncTask extends AsyncTask<String, Void, String> {
+import java.lang.ref.WeakReference;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-    private TextView resultTextView;
+public class CalculatorWebServiceAsyncTask {
 
-    public CalculatorWebServiceAsyncTask(TextView resultTextView) {
-        this.resultTextView = resultTextView;
+    private static final ExecutorService EXECUTOR_SERVICE = Executors.newCachedThreadPool();
+
+    private static final class MainHandlerHolder {
+        private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
     }
 
-    @Override
+    private final WeakReference<TextView> resultTextViewReference;
+
+    public CalculatorWebServiceAsyncTask(TextView resultTextView) {
+        this.resultTextViewReference = new WeakReference<>(resultTextView);
+    }
+
+    public void execute(String... params) {
+        EXECUTOR_SERVICE.execute(() -> {
+            String result = doInBackground(params);
+            MainHandlerHolder.MAIN_HANDLER.post(() -> onPostExecute(result));
+        });
+    }
+
     protected String doInBackground(String... params) {
         String operator1 = params[0];
         String operator2 = params[1];
@@ -39,9 +55,8 @@ public class CalculatorWebServiceAsyncTask extends AsyncTask<String, Void, Strin
         return null;
     }
 
-    @Override
     protected void onPostExecute(String result) {
-        // display the result in resultTextView
+        // display the result in resultTextView using resultTextViewReference.get()
     }
 
 }

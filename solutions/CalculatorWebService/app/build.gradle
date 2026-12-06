@@ -1,27 +1,37 @@
-apply plugin: 'com.android.application'
-
-android {
-    compileSdkVersion 36
-    defaultConfig {
-        applicationId "ro.pub.cs.systems.eim.lab08.calculatorwebservice"
-        minSdkVersion 26
-        targetSdkVersion 36
-        versionCode 1
-        versionName "1.0"
-    }
-    buildTypes {
-        release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-        }
-    }
-    namespace 'ro.pub.cs.systems.eim.lab08.calculatorwebservice'
+plugins {
+    alias(libs.plugins.androidApplication)
 }
 
+android {
+    namespace = 'ro.pub.cs.systems.eim.lab08.calculatorwebservice'
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "ro.pub.cs.systems.eim.lab08.calculatorwebservice"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = false
+            proguardFiles(getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro')
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.7.1' // Use AndroidX
-    implementation platform('com.squareup.okhttp3:okhttp-bom:5.3.2')
-    implementation 'com.squareup.okhttp3:okhttp'
-    implementation 'com.squareup.okhttp3:logging-interceptor' // Optional, but useful for debugging
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.activity)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+    testImplementation(libs.junit)
 }

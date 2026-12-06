@@ -64,13 +64,13 @@ class OperationsDatabaseHelper(context: Context) : SQLiteOpenHelper(
         )
 
         cursor.use {
-            val idIndex = it.getColumnIndex(Constants.COLUMN_ID)
-            val operator1Index = it.getColumnIndex(Constants.COLUMN_OPERATOR1)
-            val operator2Index = it.getColumnIndex(Constants.COLUMN_OPERATOR2)
-            val operationIndex = it.getColumnIndex(Constants.COLUMN_OPERATION)
-            val methodIndex = it.getColumnIndex(Constants.COLUMN_METHOD)
-            val resultIndex = it.getColumnIndex(Constants.COLUMN_RESULT)
-            val timestampIndex = it.getColumnIndex(Constants.COLUMN_TIMESTAMP)
+            val idIndex = it.getColumnIndexOrThrow(Constants.COLUMN_ID)
+            val operator1Index = it.getColumnIndexOrThrow(Constants.COLUMN_OPERATOR1)
+            val operator2Index = it.getColumnIndexOrThrow(Constants.COLUMN_OPERATOR2)
+            val operationIndex = it.getColumnIndexOrThrow(Constants.COLUMN_OPERATION)
+            val methodIndex = it.getColumnIndexOrThrow(Constants.COLUMN_METHOD)
+            val resultIndex = it.getColumnIndexOrThrow(Constants.COLUMN_RESULT)
+            val timestampIndex = it.getColumnIndexOrThrow(Constants.COLUMN_TIMESTAMP)
 
             while (it.moveToNext()) {
                 operations.add(

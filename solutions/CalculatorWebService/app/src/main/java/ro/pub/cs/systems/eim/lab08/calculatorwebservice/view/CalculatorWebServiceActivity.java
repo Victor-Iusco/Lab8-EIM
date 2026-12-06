@@ -2,6 +2,7 @@ package ro.pub.cs.systems.eim.lab08.calculatorwebservice.view;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -14,6 +15,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import ro.pub.cs.systems.eim.lab08.calculatorwebservice.R;
 import ro.pub.cs.systems.eim.lab08.calculatorwebservice.data.OperationRecord;
@@ -23,6 +26,8 @@ import ro.pub.cs.systems.eim.lab08.calculatorwebservice.network.CalculatorWebSer
 import ro.pub.cs.systems.eim.lab08.calculatorwebservice.network.QuotesAsyncTask;
 
 public class CalculatorWebServiceActivity extends AppCompatActivity {
+
+    private static final ExecutorService DB_EXECUTOR = Executors.newSingleThreadExecutor();
 
     private EditText operator1EditText, operator2EditText;
     private TextView resultTextView;
@@ -38,7 +43,6 @@ public class CalculatorWebServiceActivity extends AppCompatActivity {
             String operator1 = operator1EditText.getText().toString();
             String operator2 = operator2EditText.getText().toString();
             String operation = operationSpinner.getSelectedItem().toString();
-            // The method logic remains the same
             String method = String.valueOf(methodSpinner.getSelectedItemPosition());
 
             CalculatorWebServiceAsyncTask calculatorWebServiceAsyncTask = new CalculatorWebServiceAsyncTask(resultTextView, CalculatorWebServiceActivity.this);
@@ -53,7 +57,6 @@ public class CalculatorWebServiceActivity extends AppCompatActivity {
         public void onClick(View view) {
             QuotesAsyncTask quotesAsyncTask = new QuotesAsyncTask(quoteTextView);
             quotesAsyncTask.execute(quoteIndex);
-            // Increment index for next time, wrap around after 100 quotes
             quoteIndex = (quoteIndex + 1) % 100;
         }
     }
@@ -63,28 +66,32 @@ public class CalculatorWebServiceActivity extends AppCompatActivity {
 
         @Override
         public void onClick(View view) {
-            OperationsDatabaseHelper dbHelper = new OperationsDatabaseHelper(CalculatorWebServiceActivity.this);
-            List<OperationRecord> operations = dbHelper.getAllOperations();
+            Context appContext = getApplicationContext();
+            DB_EXECUTOR.execute(() -> {
+                try (OperationsDatabaseHelper dbHelper = new OperationsDatabaseHelper(appContext)) {
+                    List<OperationRecord> operations = dbHelper.getAllOperations();
 
-            Log.d(Constants.TAG, "========== OPERATIONS HISTORY ==========");
-            if (operations.isEmpty()) {
-                Log.d(Constants.TAG, "No operations found in database.");
-            } else {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
-                for (int i = 0; i < operations.size(); i++) {
-                    OperationRecord operation = operations.get(i);
-                    String timestamp = dateFormat.format(new Date(operation.getTimestamp()));
-                    Log.d(Constants.TAG, "Operation #" + (i + 1) + ":");
-                    Log.d(Constants.TAG, "  Operator 1: " + operation.getOperator1());
-                    Log.d(Constants.TAG, "  Operator 2: " + operation.getOperator2());
-                    Log.d(Constants.TAG, "  Operation: " + operation.getOperation());
-                    Log.d(Constants.TAG, "  Method: " + operation.getMethod());
-                    Log.d(Constants.TAG, "  Result: " + operation.getResult());
-                    Log.d(Constants.TAG, "  Timestamp: " + timestamp);
-                    Log.d(Constants.TAG, "  ---");
+                    Log.d(Constants.TAG, "========== OPERATIONS HISTORY ==========");
+                    if (operations.isEmpty()) {
+                        Log.d(Constants.TAG, "No operations found in database.");
+                    } else {
+                        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+                        for (int i = 0; i < operations.size(); i++) {
+                            OperationRecord operation = operations.get(i);
+                            String timestamp = dateFormat.format(new Date(operation.getTimestamp()));
+                            Log.d(Constants.TAG, "Operation #" + (i + 1) + ":");
+                            Log.d(Constants.TAG, "  Operator 1: " + operation.getOperator1());
+                            Log.d(Constants.TAG, "  Operator 2: " + operation.getOperator2());
+                            Log.d(Constants.TAG, "  Operation: " + operation.getOperation());
+                            Log.d(Constants.TAG, "  Method: " + operation.getMethod());
+                            Log.d(Constants.TAG, "  Result: " + operation.getResult());
+                            Log.d(Constants.TAG, "  Timestamp: " + timestamp);
+                            Log.d(Constants.TAG, "  ---");
+                        }
+                    }
+                    Log.d(Constants.TAG, "========================================");
                 }
-            }
-            Log.d(Constants.TAG, "========================================");
+            });
         }
     }
 

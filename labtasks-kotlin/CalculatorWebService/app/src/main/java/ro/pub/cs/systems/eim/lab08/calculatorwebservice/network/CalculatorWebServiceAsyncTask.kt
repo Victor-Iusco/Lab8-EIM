@@ -1,12 +1,24 @@
 package ro.pub.cs.systems.eim.lab08.calculatorwebservice.network
 
-import android.os.AsyncTask
-import android.util.Log
+import android.os.Handler
+import android.os.Looper
 import android.widget.TextView
+import java.lang.ref.WeakReference
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
-class CalculatorWebServiceAsyncTask(private val resultTextView: TextView) : AsyncTask<String, Void, String>() {
+class CalculatorWebServiceAsyncTask(resultTextView: TextView) {
 
-    override fun doInBackground(vararg params: String?): String? {
+    private val resultTextViewReference: WeakReference<TextView> = WeakReference(resultTextView)
+
+    fun execute(vararg params: String?) {
+        EXECUTOR_SERVICE.execute {
+            val result = doInBackground(*params)
+            mainHandler.post { onPostExecute(result) }
+        }
+    }
+
+    protected fun doInBackground(vararg params: String?): String? {
         val operator1 = params[0]
         val operator2 = params[1]
         val operation = params[2]
@@ -32,8 +44,12 @@ class CalculatorWebServiceAsyncTask(private val resultTextView: TextView) : Asyn
         return null
     }
 
-    override fun onPostExecute(result: String?) {
-        // display the result in resultTextView
+    protected fun onPostExecute(result: String?) {
+        // display the result in resultTextView using resultTextViewReference.get()
+    }
+
+    companion object {
+        private val EXECUTOR_SERVICE: ExecutorService = Executors.newCachedThreadPool()
+        private val mainHandler by lazy { Handler(Looper.getMainLooper()) }
     }
 }
-

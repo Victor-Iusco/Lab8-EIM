@@ -1,29 +1,38 @@
-apply plugin: 'com.android.application'
+plugins {
+    alias(libs.plugins.androidApplication)
+}
 
 android {
-    compileSdkVersion 36
+    namespace = 'ro.pub.cs.systems.eim.lab08.xkcdcartoondisplayer'
+    compileSdk = 37
+
     defaultConfig {
-        applicationId "ro.pub.cs.systems.eim.lab08.xkcdcartoondisplayer"
-        minSdkVersion 26
-        targetSdkVersion 36
-        versionCode 1
-        versionName "1.0"
+        applicationId = "ro.pub.cs.systems.eim.lab08.xkcdcartoondisplayer"
+        minSdk = 26
+        targetSdk = 37
+        versionCode = 1
+        versionName = "1.0"
     }
+
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled = false
+            proguardFiles(getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro')
         }
     }
-    namespace 'ro.pub.cs.systems.eim.lab08.xkcdcartoondisplayer'
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation project(':jsoup-1.10.2')
-    implementation(platform("com.squareup.okhttp3:okhttp-bom:5.3.2"))
-    implementation("com.squareup.okhttp3:okhttp:5.3.2")
-    implementation("com.squareup.okhttp3:logging-interceptor")
+    implementation(fileTree(dir: 'libs', include: ['*.jar']))
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.activity)
+    implementation(libs.jsoup)
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
 }
-

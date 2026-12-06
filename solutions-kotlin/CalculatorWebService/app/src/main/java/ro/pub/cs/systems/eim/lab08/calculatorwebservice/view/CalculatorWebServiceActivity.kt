@@ -19,6 +19,7 @@ import ro.pub.cs.systems.eim.lab08.calculatorwebservice.network.QuotesAsyncTask
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.Executors
 
 class CalculatorWebServiceActivity : AppCompatActivity() {
 
@@ -30,33 +31,29 @@ class CalculatorWebServiceActivity : AppCompatActivity() {
     private lateinit var quoteTextView: TextView
     private var quoteIndex = 0
 
-    private val displayResultButtonClickListener = object : View.OnClickListener {
-        override fun onClick(view: View) {
-            val operator1 = operator1EditText.text.toString()
-            val operator2 = operator2EditText.text.toString()
-            val operation = operationSpinner.selectedItem.toString()
-            // The method logic remains the same
-            val method = methodSpinner.selectedItemPosition.toString()
+    private val displayResultButtonClickListener = View.OnClickListener {
+        val operator1 = operator1EditText.text.toString()
+        val operator2 = operator2EditText.text.toString()
+        val operation = operationSpinner.selectedItem.toString()
+        val method = methodSpinner.selectedItemPosition.toString()
 
-            val calculatorWebServiceAsyncTask = CalculatorWebServiceAsyncTask(resultTextView, this@CalculatorWebServiceActivity)
-            calculatorWebServiceAsyncTask.execute(operator1, operator2, operation, method)
-        }
+        val calculatorWebServiceAsyncTask = CalculatorWebServiceAsyncTask(resultTextView, this@CalculatorWebServiceActivity)
+        calculatorWebServiceAsyncTask.execute(operator1, operator2, operation, method)
     }
 
-    private val fetchQuoteButtonClickListener = object : View.OnClickListener {
-        override fun onClick(view: View) {
-            val quotesAsyncTask = QuotesAsyncTask(quoteTextView)
-            quotesAsyncTask.execute(quoteIndex)
-            // Increment index for next time, wrap around after 100 quotes
-            quoteIndex = (quoteIndex + 1) % 100
-        }
+    private val fetchQuoteButtonClickListener = View.OnClickListener {
+        val quotesAsyncTask = QuotesAsyncTask(quoteTextView)
+        quotesAsyncTask.execute(quoteIndex)
+        quoteIndex = (quoteIndex + 1) % 100
     }
 
-    private val showHistoryButtonClickListener = object : View.OnClickListener {
-        override fun onClick(view: View) {
-            val dbHelper = OperationsDatabaseHelper(this@CalculatorWebServiceActivity)
-            val operations = dbHelper.getAllOperations()
-            
+    private val showHistoryButtonClickListener = View.OnClickListener {
+        val appContext = applicationContext
+        DB_EXECUTOR.execute {
+            val operations = OperationsDatabaseHelper(appContext).use { dbHelper ->
+                dbHelper.getAllOperations()
+            }
+
             Log.d(Constants.TAG, "========== OPERATIONS HISTORY ==========")
             if (operations.isEmpty()) {
                 Log.d(Constants.TAG, "No operations found in database.")
@@ -80,14 +77,11 @@ class CalculatorWebServiceActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Enable edge-to-edge display for API 36
+
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        
+
         setContentView(R.layout.activity_calculator_web_service)
 
-        // Handle window insets to prevent overlap with system bars
-        // Apply insets to the root LinearLayout
         val rootLayout = findViewById<View>(R.id.root_layout)
         ViewCompat.setOnApplyWindowInsetsListener(rootLayout) { view, windowInsets ->
             val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -102,13 +96,16 @@ class CalculatorWebServiceActivity : AppCompatActivity() {
         methodSpinner = findViewById(R.id.method_spinner)
         val displayResultButton: Button = findViewById(R.id.display_result_button)
         displayResultButton.setOnClickListener(displayResultButtonClickListener)
-        
+
         quoteTextView = findViewById(R.id.quote_text_view)
         val fetchQuoteButton: Button = findViewById(R.id.fetch_quote_button)
         fetchQuoteButton.setOnClickListener(fetchQuoteButtonClickListener)
-        
+
         val showHistoryButton: Button = findViewById(R.id.show_history_button)
         showHistoryButton.setOnClickListener(showHistoryButtonClickListener)
     }
-}
 
+    companion object {
+        private val DB_EXECUTOR = Executors.newSingleThreadExecutor()
+    }
+}
