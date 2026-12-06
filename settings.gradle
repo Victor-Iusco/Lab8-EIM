@@ -38,9 +38,3 @@ project(':kotlinSkelCalculatorWebService').projectDir = new File(rootDir, 'labta
 include ':kotlinSolutionCalculatorWebService'
 project(':kotlinSolutionCalculatorWebService').projectDir = new File(rootDir, 'solutions-kotlin/CalculatorWebService/app')
 
-// Shared library modules
-include ':jsoup-1.10.2'
-project(':jsoup-1.10.2').projectDir = new File(rootDir, 'labtasks/XKCDCartoonDisplayer/jsoup-1.10.2')
-
-include ':httpclient-4.4.1.2'
-project(':httpclient-4.4.1.2').projectDir = new File(rootDir, 'labtasks/XKCDCartoonDisplayer/httpclient-4.4.1.2')
